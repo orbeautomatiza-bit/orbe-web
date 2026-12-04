@@ -17,7 +17,7 @@ window.ORBE = {
   webhooks: {
     // Recibe TODOS los formularios (planilla de prueba, cotizaciones, pagos, cambios, etc.).
     // Cada envío trae el campo "tipo" para saber qué formulario es.
-    formularios: '',
+    formularios: 'https://n8n.13.140.200.54.sslip.io/webhook/orbe-formularios',
 
     // Devuelve el enlace de Zernio para que el cliente conecte su Instagram o Facebook.
     // Recibe: ?plataforma=instagram|facebook&negocio=...&whatsapp=...
