@@ -77,14 +77,24 @@
       </div>
       <div class="panel rv" data-d="200">
         <span class="kicker">Paso 2</span>
-        <h3>WhatsApp</h3>
+        <h3>WhatsApp: conexión acompañada de 15 minutos</h3>
+        <p class="muted" style="font-size:13.5px;line-height:1.65">Nosotros dejamos todo listo antes. En la cita tú solo haces dos cosas: entras con tu Facebook y escaneas un código QR con tu WhatsApp Business. Sigues usando tu WhatsApp como siempre, sin perder tu número ni tus chats.</p>
+        <span class="kicker" style="color:var(--t2)">Ten listo para la cita</span>
         <ol>
-          <li>Usa WhatsApp Business, actualizado, en el teléfono del negocio.</li>
-          <li>Ten el teléfono en la mano durante 15 minutos el día de la conexión.</li>
-          <li>Si tu número ya está en un portafolio de Meta (por ejemplo, por publicidad), necesitamos acceso de administrador a ese portafolio.</li>
-          <li>Sigues usando tu WhatsApp como siempre: no pierdes tu número ni tus chats.</li>
+          <li>WhatsApp Business <b>actualizado</b> en el teléfono del negocio.</li>
+          <li>Ese teléfono <b>en la mano</b> durante la cita.</li>
+          <li>Saber entrar a <b>tu Facebook</b>, el que maneja la página de tu negocio. La clave la escribes tú en la ventana oficial de Facebook: nunca nos la das.</li>
         </ol>
-        <a class="btn" data-wa="Hola Orbe, quiero agendar la conexión de mi WhatsApp">Agendar mi conexión</a>
+        <form class="form" id="wa-form" data-form="conexion_whatsapp" data-title="Agendar conexión de WhatsApp · Orbe" data-include="#conectar-datos" data-done="#wa-done">
+          <fieldset class="fs"><legend>¿Cómo prefieres la cita? <i>*</i></legend><div class="opts"><label class="opt"><input type="radio" name="contacto_preferido" value="En persona" data-slug="En persona" required /><span>En persona</span></label><label class="opt"><input type="radio" name="contacto_preferido" value="Videollamada" data-slug="Videollamada" /><span>Videollamada</span></label></div></fieldset>
+          <label class="f"><span>¿Qué día y hora te queda mejor? <i>*</i></span><input type="text" name="cuando" required placeholder="Ej.: lunes a las 10 a. m."  /></label>
+          <div><button type="submit" class="btn blue">Agendar mi conexión</button></div>
+        </form>
+        <div class="done hidden" id="wa-done" role="status">
+          <div data-via="web" class="hidden"><div class="hint ok">Listo, recibimos tu solicitud. Te escribimos por WhatsApp para confirmar el día y la hora.</div></div>
+          <div data-via="wa" class="hidden"><div class="hint">Se abrió tu WhatsApp con la solicitud escrita. Dale Enviar y te confirmamos la cita. Si no se abrió, toca el botón.</div><a class="btn blue sm" style="margin-top:12px" data-wa-send>Enviar por WhatsApp</a></div>
+          <div data-via="fallo" class="hidden"><div class="hint">No pudimos enviarla por la página. Envíala por WhatsApp con este botón: ya va escrita.</div><a class="btn blue sm" style="margin-top:12px" data-wa-send>Enviar por WhatsApp</a></div>
+        </div>
       </div>
     </div>
     <div class="hint rv" style="margin-top:14px">Nunca te pedimos contraseñas. La autorización la das tú en la página oficial de Meta y puedes quitarla cuando quieras desde la configuración de tu cuenta.</div>
