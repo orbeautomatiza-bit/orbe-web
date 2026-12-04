@@ -22,7 +22,7 @@ window.ORBE = {
     // Devuelve el enlace de Zernio para que el cliente conecte su Instagram o Facebook.
     // Recibe: ?plataforma=instagram|facebook&negocio=...&whatsapp=...
     // Debe responder JSON: { "url": "https://..." }
-    conectar: '',
+    conectar: 'https://n8n.13.140.200.54.sslip.io/webhook/orbe-conectar',
 
     // Consulta el estado de la suscripción de un cliente.
     // Recibe: ?whatsapp=...

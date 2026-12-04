@@ -459,15 +459,21 @@
         .catch(function () { setBusy(b, false); fallback('No pudimos generar tu enlace en este momento. Pídelo por WhatsApp y te lo mandamos al momento.'); });
     });
   });
-  if (P.conectado || P.error) {
+  // Al volver de Zernio llegan ?connected=instagram (éxito) o ?error=...&platform=instagram (falla)
+  var okRed = P.connected || P.conectado;
+  if (okRed || P.error) {
     var cm = $('[data-connect-msg]');
+    var red = String(okRed || P.platform || '').toLowerCase() === 'facebook' ? 'Facebook' : 'Instagram';
     if (cm) {
       var d = document.createElement('div');
-      d.className = 'hint ' + (P.conectado ? 'ok' : 'err');
-      d.textContent = P.conectado
-        ? 'Listo, tu ' + (P.conectado === 'facebook' ? 'Facebook' : 'Instagram') + ' quedó conectado. Ya puedes cerrar esta página.'
-        : 'La conexión no se completó. Inténtalo de nuevo y recuerda marcar todas tus páginas y cuentas en cada pantalla.';
+      var exito = okRed && !P.error;
+      d.className = 'hint ' + (exito ? 'ok' : 'err');
+      d.textContent = exito
+        ? 'Listo, tu ' + red + ' quedó conectado' + (P.username ? ' (@' + P.username + ')' : '') + '. Si también usas ' + (red === 'Instagram' ? 'Facebook' : 'Instagram') + ', conéctalo con el otro botón.'
+        : 'La conexión de tu ' + red + ' no se completó. Inténtalo de nuevo y recuerda marcar todas tus páginas y cuentas en cada pantalla. Si vuelve a fallar, pídenos ayuda por WhatsApp.';
       cm.appendChild(d);
+      setTimeout(function () { cm.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); }, 400);
     }
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
 })();
