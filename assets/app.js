@@ -101,9 +101,17 @@
     } else {
       video.loop = true; video.autoplay = true;
       var p = video.play();
-      if (p && p.then) p.then(function () { video.playbackRate = 0.7; }).catch(function () {});
+      if (p && p.then) p.then(function () { video.playbackRate = 1; }).catch(function () {});
     }
   }
+
+  /* ---------- Video de portada (arriba) ---------- */
+  $$('.topvid video').forEach(function (v) {
+    if (reduced) { v.remove(); return; }
+    v.muted = true; v.playsInline = true;
+    v.addEventListener('error', function () { v.remove(); });
+    var tp = v.play(); if (tp && tp.catch) tp.catch(function () {});
+  });
 
   /* ---------- Compartir ---------- */
   $$('[data-share]').forEach(function (b) {
