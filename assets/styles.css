@@ -317,3 +317,22 @@ body.lock{overflow:hidden}
 .legaltext p,.legaltext li{font-size:15px;color:var(--t1);line-height:1.8}
 .legaltext ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .legaltext a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
+
+/* ===== Logo Orbe (dic-2026) ===== */
+.logo svg{display:none}
+.logo::before{content:'';flex:none;width:30px;height:30px;background:url('logo.svg') center/contain no-repeat}
+
+/* ===== Bono y forma de pago ===== */
+.card.bonus{background:linear-gradient(160deg,rgba(47,107,255,.22),rgba(10,14,22,.7));box-shadow:inset 0 0 0 1px rgba(79,155,255,.55)}
+.bonusbar{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.bonusbar p{font-size:14px;color:var(--t1);line-height:1.7;max-width:52rem}
+.billing{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line2);border-radius:999px;background:rgba(7,9,13,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-bottom:14px}
+.billing label{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:10px 16px;color:var(--t1);cursor:pointer;transition:background .2s,color .2s;user-select:none}
+.billing label i{font-style:normal;color:var(--blue);margin-left:4px}
+#pago-m:checked~.billing label[for=pago-m],#pago-t:checked~.billing label[for=pago-t],#pago-a:checked~.billing label[for=pago-a]{background:#fff;color:#000}
+#pago-m:focus-visible~.billing label[for=pago-m],#pago-t:focus-visible~.billing label[for=pago-t],#pago-a:focus-visible~.billing label[for=pago-a]{outline:2px solid var(--blue);outline-offset:2px}
+.plans .bt,.plans .ba{display:none}
+#pago-t:checked~.plans .bm,#pago-a:checked~.plans .bm{display:none}
+#pago-t:checked~.plans div.bt,#pago-a:checked~.plans div.ba{display:block}
+#pago-t:checked~.plans span.bt,#pago-a:checked~.plans span.ba{display:inline}
+#pago-t:checked~.plans ul.bt,#pago-a:checked~.plans ul.ba{display:flex}
