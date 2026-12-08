@@ -362,3 +362,6 @@ body{font-weight:400}
 .feat.bonus{background:linear-gradient(160deg,rgba(47,107,255,.32),rgba(9,12,20,.8));box-shadow:inset 0 0 0 1px rgba(79,155,255,.6)}
 .feat.bonus p{color:#cfe3ff}
 @media (max-width:420px){.feat{padding:14px}.feat h3{font-size:14.5px}.feat p{font-size:12.5px}}
+
+/* ===== Botón de WhatsApp por encima del chat del asistente ===== */
+.wafab{bottom:92px}
