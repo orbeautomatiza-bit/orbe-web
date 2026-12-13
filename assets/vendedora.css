@@ -30,3 +30,12 @@
 .ctarow{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .plan .cap b{color:#fff;font-weight:600}
 @media (max-width:420px){.msg{font-size:13.5px}.sell-list h3{font-size:16.5px}.proof ul{grid-template-columns:1fr}}
+
+/* ===== Chat que se escribe solo (12-dic-2026) ===== */
+.chat.play .msg,.chat.play .sys{visibility:hidden}
+.chat.play .msg.typing{visibility:visible;position:relative;background:none}
+.chat.play .msg.typing .t{visibility:hidden}
+.chat.play .msg.typing::after{content:'\2022\2022\2022';position:absolute;top:0;right:0;width:58px;height:36px;border-radius:16px 16px 5px 16px;background:linear-gradient(160deg,#2f6fe0,#2456b8);color:#fff;font-size:20px;letter-spacing:3px;line-height:36px;text-align:center;animation:orbe-dots 1s ease-in-out infinite}
+.chat.play .msg.show,.chat.play .sys.show{visibility:visible;animation:orbe-pop .35s ease-out}
+@keyframes orbe-dots{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes orbe-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
