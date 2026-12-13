@@ -13,7 +13,6 @@
 .msg.in{align-self:flex-start;background:rgba(255,255,255,.1);border-bottom-left-radius:5px}
 .msg.out{align-self:flex-end;background:linear-gradient(160deg,#2f6fe0,#2456b8);color:#fff;border-bottom-right-radius:5px}
 .msg.file{font-family:var(--mono);font-size:12px;color:var(--t1)}
-.chat .sys{align-self:center;margin-top:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(74,222,128,.4);background:rgba(74,222,128,.1);color:#b9f5cf;font-size:12.5px;font-weight:500;text-align:center}
 .sell{display:flex;flex-direction:column;gap:6px;justify-content:center}
 .sell-list{display:flex;flex-direction:column}
 .sell-list .it{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
@@ -31,11 +30,46 @@
 .plan .cap b{color:#fff;font-weight:600}
 @media (max-width:420px){.msg{font-size:13.5px}.sell-list h3{font-size:16.5px}.proof ul{grid-template-columns:1fr}}
 
-/* ===== Chat que se escribe solo (12-dic-2026) ===== */
-.chat.play .msg,.chat.play .sys{visibility:hidden}
-.chat.play .msg.typing{visibility:visible;position:relative;background:none}
+/* ===== Demo de venta completa (13-dic-2026) ===== */
+.stage{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.msg em{display:block;font-style:normal;font-size:12px;font-weight:500;color:var(--t3);margin-top:6px;line-height:1.4}
+.msg.audio,.msg.pay{padding:10px 12px}
+.vn{display:flex;align-items:center;gap:10px}
+.vn .play{width:30px;height:30px;border-radius:50%;background:var(--blue);flex:none;position:relative}
+.vn .play::after{content:'';position:absolute;left:12px;top:9px;border-left:9px solid #07090d;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.vn .wave{flex:none;max-width:100%}.vn .wave rect{fill:#8fa0bd}.vn .wave rect:nth-child(-n+9){fill:#9cc4ff}
+.vn .dur{font-family:var(--mono);font-size:11px;color:var(--t2)}
+.rc{display:grid;gap:3px;width:190px;max-width:100%;background:#f5f3ee;color:#0b1a3a;border-radius:10px;padding:12px 14px;font-size:12px;text-align:center}
+.rc-ok{width:26px;height:26px;border-radius:50%;background:#1f9d55;color:#fff;font-weight:700;line-height:26px;margin:0 auto 2px}
+.rc b{font-size:12.5px;font-weight:600}.rc-amt{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
+.rc-l{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #cfd3dc;padding-top:4px;font-weight:600}.rc-l i{font-style:normal;font-weight:500;color:#5a6680}
+.notif,.docview,.again{display:none}
+.chat.play .notif{display:flex;gap:10px;align-items:flex-start;position:absolute;left:12px;right:12px;top:12px;z-index:3;padding:11px 14px;border-radius:14px;background:rgba(18,26,40,.96);border:1px solid rgba(74,222,128,.5);box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:12.5px;line-height:1.45;color:var(--t1);transform:translateY(-150%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.notif b{display:block;font-size:13px;color:#b9f5cf}.nf-i{font-size:16px;line-height:1.3}
+.chat.play .docview{display:block;position:absolute;left:0;right:0;bottom:0;top:78px;overflow:hidden;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s;padding:0 14px}
+.chat.play .again{display:block;position:absolute;right:14px;bottom:12px;z-index:4;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(35,80,230,.92);border:0;border-radius:999px;padding:9px 14px;cursor:pointer}
+.chat.play .again[hidden]{display:none}
+.chat-body{transition:opacity .5s,transform .5s}
+.chat.closed .chat-body{opacity:0;transform:scale(.94);pointer-events:none}
+.chat.notified .notif{transform:none;opacity:1}
+.chat.docopen .docview{opacity:1;transform:none}
+.doc{background:#f5f3ee;color:#0b1a3a;border-radius:12px 12px 0 0;padding:18px 18px 60px;font-size:13px;line-height:1.5;will-change:transform}
+.doc-h{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:2px solid #0b1a3a}
+.doc-h span{font-size:16px;font-weight:700}.doc-h small{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#5a6680}
+.doc h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2350e6;margin:16px 0 6px}
+.doc dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px}.doc dt{color:#5a6680}.doc dd{font-weight:600;text-align:right}
+.doc .tot{border-top:1px solid #cfd3dc;padding-top:5px;font-weight:700;color:#0b1a3a}
+.doc .ok{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:#1f9d55;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.doc ul{list-style:none;display:grid;gap:4px}.doc li{padding-left:12px;border-left:2px solid #2350e6;font-weight:500}
+.doc-f{margin-top:18px;padding-top:10px;border-top:1px dashed #cfd3dc;font-size:12px;color:#5a6680}
+/* el chat se escribe solo */
+.chat.play .stage{min-height:540px}
+.chat.play .chat-body{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;justify-content:flex-start}
+.chat.play .msg{display:none;flex:none}
+.chat.play .msg.typing,.chat.play .msg.show{display:block}
+.chat.play .msg.typing{position:relative;background:none;min-height:36px}
 .chat.play .msg.typing .t{visibility:hidden}
 .chat.play .msg.typing::after{content:'\2022\2022\2022';position:absolute;top:0;right:0;width:58px;height:36px;border-radius:16px 16px 5px 16px;background:linear-gradient(160deg,#2f6fe0,#2456b8);color:#fff;font-size:20px;letter-spacing:3px;line-height:36px;text-align:center;animation:orbe-dots 1s ease-in-out infinite}
-.chat.play .msg.show,.chat.play .sys.show{visibility:visible;animation:orbe-pop .35s ease-out}
+.chat.play .msg.show{animation:orbe-pop .35s ease-out}
 @keyframes orbe-dots{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes orbe-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
