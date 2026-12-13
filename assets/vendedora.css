@@ -73,3 +73,12 @@
 .chat.play .msg.show{animation:orbe-pop .35s ease-out}
 @keyframes orbe-dots{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes orbe-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vn .play{border:0;padding:0;cursor:pointer}
+.vn.on .play::after{left:9px;top:9px;width:4px;height:12px;border:0;border-left:4px solid #07090d;border-right:4px solid #07090d;box-sizing:content-box}
+.vn.on .wave rect{animation:orbe-dots .9s ease-in-out infinite}
+.more{margin:0 0 18px}
+.more summary{list-style:none;cursor:pointer;display:inline-block}
+.more summary::-webkit-details-marker{display:none}
+.more summary .btn{display:inline-flex;align-items:center;gap:8px}
+.more[open] summary svg{transform:rotate(180deg)}
+.more .subhead{margin-top:28px}
