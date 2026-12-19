@@ -23,6 +23,32 @@
   }
   var P = params();
 
+  /* ---------- Píxel de Meta (solo si hay número en config.js) ---------- */
+  function px() {
+    if (!window.fbq) return;
+    try { window.fbq.apply(null, arguments); } catch (e) {}
+  }
+  if (C.pixelMeta && /^\d{8,20}$/.test(String(C.pixelMeta))) {
+    /* Código oficial de Meta */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    px('init', String(C.pixelMeta));
+    px('track', 'PageView');
+  }
+  function pxForm(form) {
+    var tipo = form.dataset.form || '';
+    if (tipo === 'prueba') px('track', 'Lead', { content_name: 'Prueba gratis 7 dias' });
+    else if (tipo === 'montaje') px('track', 'CompleteRegistration', { content_name: 'Planilla de montaje' });
+    else px('trackCustom', 'FormularioCliente', { tipo: tipo });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me/"]') : null;
+    if (a) px('track', 'Contact', { content_name: 'WhatsApp' });
+  }, true);
+
   /* ---------- Enlaces de WhatsApp, año, contacto ---------- */
   $$('[data-wa]').forEach(function (a) {
     a.href = wa(a.getAttribute('data-wa'));
@@ -285,6 +311,7 @@
         setBusy(btn, true);
         postForm(form).then(function () {
           store('orbe_' + form.dataset.draft, null);
+          pxForm(form);
           showDone(form, 'web', text);
         }).catch(function () {
           showDone(form, 'fallo', text);
@@ -294,6 +321,7 @@
         var win = window.open(wa(text), '_blank');
         if (win) { try { win.opener = null; } catch (err) {} }
         store('orbe_' + form.dataset.draft, null);
+        pxForm(form);
         showDone(form, 'wa', text);
       }
     });
@@ -414,12 +442,12 @@
       };
       if (!HOOKS.estado) { fallback('Te respondemos por WhatsApp con tu plan, tu próximo cobro y los cambios que te quedan este mes.'); return; }
       setBusy(btn, true);
-      fetch(HOOKS.estado + (HOOKS.estado.indexOf('?') > -1 ? '&' : '?') + 'whatsapp=' + encodeURIComponent(phone))
+      fetch(HOOKS.estado + (HOOKS.estado.indexOf('?') > -1 ? '&' : '?') + 'whatsapp=' + encodeURIComponent(phone) + '&negocio=' + encodeURIComponent(negocio))
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
         .then(function (d) {
           if (!d || (!d.plan && !d.estado)) throw 0;
           var rows = [['Negocio', d.negocio], ['Plan', d.plan], ['Estado', d.estado], ['Próximo cobro', d.proximo_cobro], ['Monto', d.monto],
-            ['Cambios del mes', (d.cambios_usados != null ? d.cambios_usados : '-') + ' de ' + (d.cambios_incluidos != null ? d.cambios_incluidos : 5)]];
+            ['Cambios del mes', /^\d+$/.test(String(d.cambios_incluidos)) ? (d.cambios_usados || 0) + ' de ' + d.cambios_incluidos : (d.cambios_incluidos || '—')]];
           var g = document.createElement('div'); g.className = 'status';
           rows.forEach(function (r) {
             var c = document.createElement('div'); var b = document.createElement('b'); b.textContent = r[0];
@@ -428,7 +456,7 @@
           });
           out.innerHTML = ''; out.appendChild(g);
         })
-        .catch(function () { fallback('No encontramos tu suscripción con ese número. Revisa que sea el WhatsApp del negocio o consúltanos directo.'); })
+        .catch(function () { fallback('No encontramos tu suscripción con esos datos. Revisa que el nombre del negocio y el WhatsApp sean los mismos con los que te registraste, o consúltanos directo.'); })
         .then(function () { setBusy(btn, false); });
     });
   }

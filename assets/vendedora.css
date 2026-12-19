@@ -82,3 +82,7 @@
 .more summary .btn{display:inline-flex;align-items:center;gap:8px}
 .more[open] summary svg{transform:rotate(180deg)}
 .more .subhead{margin-top:28px}
+
+.more .ver-menos{display:none}
+.more[open] .ver-mas{display:none}
+.more[open] .ver-menos{display:inline}
