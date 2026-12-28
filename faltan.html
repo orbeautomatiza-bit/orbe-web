@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Tus últimas respuestas · Orbe Automatiza</title>
+<meta name="description" content="Responde lo que falta para dejar listo tu asistente." />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#07090d" />
+<meta property="og:title" content="Falta poco para tu asistente" />
+<meta property="og:description" content="Responde aquí lo que falta. Toma un momento." />
+<meta property="og:image" content="https://orbeautomatiza.com/assets/og.png" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:dark;--bg:#07090d;--pan:#10141c;--line:#2a3242;--t1:#eef2f9;--t2:#a7b1c4;--blue:#2f6bff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t1);font:16px/1.55 Sora,system-ui,sans-serif;min-height:100dvh}
+main{max-width:620px;margin:auto;padding:28px max(18px,env(safe-area-inset-right)) 48px max(18px,env(safe-area-inset-left))}
+.marca{display:flex;align-items:center;gap:10px;font-weight:600}.marca img{width:30px;height:30px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.15;font-weight:600;margin:28px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;color:var(--t2)}
+form{display:grid;gap:30px;margin-top:30px}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:18px;font-weight:500;line-height:1.4;margin-bottom:12px}
+.op{display:flex;flex-wrap:wrap;gap:10px}.op label{position:relative;cursor:pointer}.op input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.op span{display:flex;align-items:center;min-height:48px;padding:10px 18px;border:1.5px solid var(--line);border-radius:24px;background:var(--pan)}
+.op input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}.op input:focus-visible+span{outline:3px solid #9db8ff;outline-offset:2px}
+textarea{width:100%;min-height:92px;margin-top:0;padding:13px 15px;font:inherit;color:inherit;background:var(--pan);border:1.5px solid var(--line);border-radius:14px;resize:vertical}.op+textarea{margin-top:12px;min-height:56px}textarea::placeholder{color:#8290a8}textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}
+button{min-height:54px;border:0;border-radius:27px;background:var(--blue);color:#fff;font:600 17px Sora,system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.6;cursor:default}
+.mal{color:#ffb4a3}a{color:#9db8ff}.pie{margin-top:26px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="favicon.svg" alt="" />Orbe Automatiza</div>
+  <h1 id="t" tabindex="-1">Un momento</h1>
+  <p id="d">Buscando tus preguntas</p>
+  <form id="f" hidden><div id="q" style="display:grid;gap:30px"></div><p class="mal" id="m" role="alert"></p><button id="b">Enviar respuestas</button></form>
+  <p class="pie">Prefieres contestar en un audio? <a href="https://wa.me/584220282348">Escríbenos por WhatsApp</a></p>
+</main>
+<script>
+(function () {
+  var API = 'https://conector.13.140.200.54.sslip.io/publico/faltan/';
+  var $ = function (i) { return document.getElementById(i); }, ficha = location.hash.slice(1), guarda = 'orbe_faltan_' + ficha.slice(0, 8), P = [];
+  function dice(t, d) { $('t').textContent = t; $('d').textContent = d; }
+  function el(t, x, c) { var e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; }
+  function respuestas() { return P.map(function (q, i) { var m = document.querySelector('input[name=r' + i + ']:checked'), t = $('x' + i).value.trim(); return (m && m.value !== 'otra' ? m.value : '') + (m && m.value !== 'otra' && t ? '. ' : '') + t; }); }
+  function recuerda() { try { localStorage.setItem(guarda, JSON.stringify(P.map(function (q, i) { var m = document.querySelector('input[name=r' + i + ']:checked'); return [m ? m.value : '', $('x' + i).value]; }))); } catch (e) {} }
+  function pinta(d) {
+    P = d.preguntas; dice((d.nombre ? d.nombre + ', falta' : 'Falta') + ' poco para tu asistente', P.length === 1 ? 'Solo una respuesta y seguimos nosotros' : 'Son ' + P.length + ' respuestas y seguimos nosotros');
+    var viejo = []; try { viejo = JSON.parse(localStorage.getItem(guarda)) || []; } catch (e) {}
+    P.forEach(function (q, i) {
+      var s = el('fieldset'), l = el('legend', q.texto), x = el('textarea'), v = viejo[i] || ['', '']; s.appendChild(l); x.id = 'x' + i; x.maxLength = 1800; x.value = v[1] || ''; x.setAttribute('aria-label', q.texto);
+      if (q.opciones.length) {
+        var o = el('div', '', 'op'); q.opciones.concat('otra').forEach(function (n) { var a = el('label'), r = el('input'); r.type = 'radio'; r.name = 'r' + i; r.value = n; r.checked = v[0] === n; r.onchange = function () { x.hidden = false; x.placeholder = n === 'otra' ? 'Escribe tu respuesta' : 'Quieres agregar algo? Es opcional'; if (n === 'otra') x.focus(); }; a.appendChild(r); a.appendChild(el('span', n === 'otra' ? 'Otra respuesta' : n)); o.appendChild(a); });
+        s.appendChild(o); x.hidden = !v[0]; x.placeholder = 'Escribe tu respuesta';
+      } else x.placeholder = 'Escribe tu respuesta';
+      s.appendChild(x); $('q').appendChild(s);
+    });
+    $('f').hidden = false;
+  }
+  function pide(b) { return fetch(API + ficha, b ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) } : {}).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { dicho: j.error }; return j; }); }).catch(function (e) { throw new Error(e && e.dicho ? e.dicho : 'No hay conexión. Intenta otra vez en un momento'); }); }
+  $('f').oninput = $('f').onchange = recuerda;
+  $('f').onsubmit = function (e) {
+    e.preventDefault(); var R = respuestas(), n = R.filter(function (x) { return !x; }).length; $('m').textContent = '';
+    if (n) { $('m').textContent = n === 1 ? 'Falta una respuesta' : 'Faltan ' + n + ' respuestas'; var i = R.findIndex(function (x) { return !x; }), c = document.querySelector('input[name=r' + i + ']') || $('x' + i); c.focus(); c.closest('fieldset').scrollIntoView({ block: 'center' }); return; }
+    $('b').disabled = true; $('b').textContent = 'Enviando'; pide({ respuestas: R }).then(function () { try { localStorage.removeItem(guarda); } catch (x) {} $('f').hidden = true; dice('Listo, ya las tenemos', 'El equipo de Orbe sigue con tu asistente y te escribe por WhatsApp'); $('t').focus(); scrollTo(0, 0); }).catch(function (x) { $('m').textContent = x.message; $('b').disabled = false; $('b').textContent = 'Enviar respuestas'; });
+  };
+  if (!ficha) dice('Este enlace está incompleto', 'Ábrelo otra vez desde el mensaje que te enviamos'); else pide().then(pinta).catch(function (x) { dice(x.message, 'Si necesitas ayuda, escríbenos'); });
+})();
+</script>
+</body>
+</html>
