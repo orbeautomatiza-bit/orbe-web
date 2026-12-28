@@ -165,6 +165,12 @@
       return el.name && !el.disabled && el.type !== 'submit' && el.type !== 'button' && !el.closest('.hidden');
     });
   }
+  // La opción "Otro" sale con lo que la persona escribió en su casilla
+  function otro(form, el) {
+    if (el.value !== 'Otro') return el.value;
+    var t = $('[name="_' + el.name + '_otro"]', form);
+    return t && t.value.trim() ? t.value.trim() : 'Otro';
+  }
   // Devuelve [{name,label,value,files}] en el orden de la página
   function collect(form) {
     var scopes = [form];
@@ -173,8 +179,9 @@
     scopes.forEach(function (scope) {
       fieldEls(scope).forEach(function (el) {
         var n = el.name;
+        if (n.charAt(0) === '_') return;
         if (!map[n]) { map[n] = { name: n, label: labelOf(el), values: [], files: [] }; order.push(n); }
-        if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) map[n].values.push(el.value); }
+        if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) map[n].values.push(otro(form, el)); }
         else if (el.type === 'file') { for (var i = 0; i < el.files.length; i++) map[n].files.push(el.files[i]); }
         else if (el.value.trim() !== '') map[n].values.push(el.value.trim());
       });
@@ -222,7 +229,7 @@
     });
     $$('.fs', scope).forEach(function (fs) {
       if (fs.closest('.hidden')) return;
-      var min = parseInt(fs.dataset.min || (fs.querySelector('[required]') ? '1' : '0'), 10);
+      var min = parseInt(fs.dataset.min || (fs.querySelector('.opts [required]') ? '1' : '0'), 10);
       var n = $$('input:checked', fs).length;
       var bad = n < min;
       fs.classList.toggle('bad', bad);
@@ -251,12 +258,14 @@
     if (e.target.name) { markBad(e.target, false); var fs = e.target.closest('.fs'); if (fs) fs.classList.remove('bad'); }
   });
 
-  // Borrador guardado en el dispositivo (sin archivos)
+  // Borrador guardado en el dispositivo (sin archivos). Incluye lo que está en bloques ocultos: si no, se perdía al volver.
+  function draftEls(form) {
+    return $$('input,select,textarea', form).filter(function (el) { return el.name && ['file', 'hidden', 'submit', 'button'].indexOf(el.type) < 0; });
+  }
   function saveDraft(form) {
     if (!form.dataset.draft) return;
     var data = {};
-    fieldEls(form).forEach(function (el) {
-      if (el.type === 'file') return;
+    draftEls(form).forEach(function (el) {
       if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) (data[el.name] = data[el.name] || []).push(el.value); }
       else data[el.name] = el.value;
     });
@@ -266,8 +275,8 @@
     if (!form.dataset.draft) return;
     var data = store('orbe_' + form.dataset.draft);
     if (!data) return;
-    fieldEls(form).forEach(function (el) {
-      if (!(el.name in data) || el.type === 'file') return;
+    draftEls(form).forEach(function (el) {
+      if (!(el.name in data)) return;
       if (el.type === 'checkbox' || el.type === 'radio') el.checked = data[el.name].indexOf(el.value) > -1;
       else el.value = data[el.name];
     });
@@ -334,18 +343,20 @@
     var name = $('[data-stepname]', wz);
     var count = $('[data-stepcount]', wz);
     var i = 0;
-    if (bar) bar.innerHTML = steps.map(function () { return '<i></i>'; }).join('');
+    function vis(k) { return steps[k] && !steps[k].classList.contains('hidden'); }
+    function near(k, d) { while (steps[k] && !vis(k)) k += d; return steps[k] ? k : i; }
     function show(n) {
       i = Math.max(0, Math.min(steps.length - 1, n));
       steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
-      if (bar) $$('i', bar).forEach(function (el, k) { el.classList.toggle('on', k <= i); });
+      var ord = steps.map(function (s, k) { return k; }).filter(vis);
+      if (bar) bar.innerHTML = ord.map(function (k) { return '<i' + (k <= i ? ' class="on"' : '') + '></i>'; }).join('');
       if (name) name.textContent = steps[i].dataset.name || '';
-      if (count) count.textContent = 'Paso ' + (i + 1) + ' de ' + steps.length;
+      if (count) count.textContent = 'Paso ' + (ord.indexOf(i) + 1) + ' de ' + ord.length;
       var rev = $('[data-review]', steps[i]);
       if (rev) {
         rev.innerHTML = '';
         collect(wz.closest('form')).forEach(function (f) {
-          if (f.name.charAt(0) === '_') return;
+          if (f.name.charAt(0) === '_' || f.name === 'planilla') return;
           var v = f.files.length ? f.files.map(function (x) { return x.name; }).join(', ') : f.value;
           if (!v) return;
           var row = document.createElement('div');
@@ -358,22 +369,23 @@
     $$('[data-next]', wz).forEach(function (b) {
       b.addEventListener('click', function () {
         if (!validate(steps[i])) return;
-        show(i + 1);
+        show(near(i + 1, 1));
         wz.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
     });
     $$('[data-prev]', wz).forEach(function (b) {
-      b.addEventListener('click', function () { show(i - 1); wz.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
+      b.addEventListener('click', function () { show(near(i - 1, -1)); wz.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
     });
     // Si falla la validación final, volver al paso donde está el error
     var form = wz.closest('form');
     if (form) form.addEventListener('submit', function () {
       for (var k = 0; k < steps.length; k++) {
         var bad = fieldEls(steps[k]).some(function (el) { return !el.checkValidity(); }) ||
-          $$('.fs[data-min]', steps[k]).some(function (fs) { return $$('input:checked', fs).length < parseInt(fs.dataset.min, 10); });
+          $$('.fs[data-min]', steps[k]).some(function (fs) { return !fs.closest('.hidden') && $$('input:checked', fs).length < parseInt(fs.dataset.min, 10); });
         if (bad) { show(k); break; }
       }
     }, true);
+    wz.addEventListener('orbe:pasos', function () { show(i); });
     show(0);
   });
 
@@ -396,11 +408,10 @@
     var form = qual.closest('form');
     var check = function () {
       var get = function (n) { var el = $('[name="' + n + '"]:checked', form) || $('select[name="' + n + '"]', form); return el ? el.value : ''; };
-      var zona = get('zona'), dia = get('clientes_dia'), ticket = get('ticket'), sedes = get('sedes');
+      var dia = get('clientes_dia'), sedes = get('sedes');
       var msgs = [];
       if (dia === 'Más de 170' || sedes === '2 o más') msgs.push(['ok', 'Por el tamaño de tu negocio te preparamos un plan a la medida, con un asistente por sede o línea de negocio. Llena la planilla igual y te escribimos con la cotización.']);
-      if (zona === 'Otra ciudad') msgs.push(['warn', 'La prueba gratis por cupos es para negocios de Barquisimeto y Cabudare. Si estás en otra ciudad, envía la planilla igual: armamos un plan a la medida.']);
-      if (dia === 'Menos de 5' && ticket && ticket !== 'Más de $40') msgs.push(['warn', 'Con menos de 5 clientes al día quizá te conviene empezar con un catálogo o menú web conectado a tu WhatsApp. Envía la planilla igual y te orientamos.']);
+      if (dia === 'Menos de 5') msgs.push(['warn', 'Con menos de 5 clientes al día quizá te conviene empezar con un catálogo o menú web conectado a tu WhatsApp. Envía la planilla igual y te orientamos.']);
       qual.innerHTML = '';
       msgs.forEach(function (m) { var d = document.createElement('div'); d.className = 'hint ' + m[0]; d.textContent = m[1]; qual.appendChild(d); });
     };
