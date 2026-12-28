@@ -1,4 +1,4 @@
-/* ===== Orbe Automatiza · lo propio de las dos planillas (prueba.html y montaje.html) =====
+/* ===== Orbe Automatiza · lo propio de las dos planillas (prueba.html y completa.html) =====
    - data-show="campo:valor|valor;otro:!valor"  muestra el bloque según lo marcado. "*" es cualquier respuesta.
    - Los campos que empiezan por "_" son internos: con ellos se arma la respuesta final en un campo oculto (data-arma).
    - data-filas: filas que se van abriendo con el botón "Agregar". */
