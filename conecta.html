@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Conecta tus redes · Orbe Automatiza</title>
+<meta name="description" content="Conecta las redes de tu negocio con tu asistente." />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#07090d" />
+<meta property="og:title" content="Conecta tus redes con tu asistente" />
+<meta property="og:description" content="Paso a paso, sin darnos ninguna clave." />
+<meta property="og:image" content="https://orbeautomatiza.com/assets/og.png" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:dark;--bg:#07090d;--pan:#10141c;--line:#2a3242;--t1:#eef2f9;--t2:#a7b1c4;--blue:#2f6bff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t1);font:16px/1.55 Sora,system-ui,sans-serif;min-height:100dvh}
+main{max-width:620px;margin:auto;padding:28px max(18px,env(safe-area-inset-right)) 48px max(18px,env(safe-area-inset-left))}
+.marca{display:flex;align-items:center;gap:10px;font-weight:600}.marca img{width:30px;height:30px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.15;font-weight:600;margin:28px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;color:var(--t2)}
+.red{border:1.5px solid var(--line);border-radius:18px;background:var(--pan);padding:20px;margin-top:16px}.red.ok{border-color:#2f9e6b}
+h2{font-size:20px;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:12px}h2 span{font-size:14px;font-weight:500;color:#6fe0a8}
+ul,ol{margin:12px 0 0;padding-left:22px;color:var(--t2)}li{margin-top:8px}li::marker{color:#9db8ff}strong{color:var(--t1);font-weight:600}
+.chk{list-style:none;padding:0}.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;min-height:44px}.chk input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid #6f7d96;border-radius:7px;background:var(--bg);display:grid;place-items:center}.chk input:checked{background:var(--blue);border-color:var(--blue)}.chk input:checked::after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}.chk input:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}.chk small{display:block;font-size:14px;color:var(--t2)}.chk span{color:var(--t1)}
+.ojo{margin-top:16px;padding:14px 16px;border-radius:12px;background:#3a1d14;color:#ffd9cd}.ojo strong{color:#fff}
+button{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:27px;background:var(--blue);color:#fff;font:600 17px Sora,system-ui,sans-serif;cursor:pointer}button.dos{background:none;border:1.5px solid var(--line);margin-top:10px}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #9db8ff;outline-offset:2px}.mal{color:#ffb4a3;margin-top:12px}.mal:empty{display:none}a{color:#9db8ff}.pie{margin-top:28px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="favicon.svg" alt="" />Orbe Automatiza</div>
+  <h1 id="t" tabindex="-1">Un momento</h1>
+  <p id="d" role="status">Buscando tus redes</p>
+  <div id="r"></div>
+  <p class="pie">Algo no te sale? <a href="https://wa.me/584220282348">Escríbenos por WhatsApp</a> y lo hacemos contigo</p>
+</main>
+<script>
+(function () {
+  var API = 'https://conector.13.140.200.54.sslip.io/publico/conecta/', CASA = 'orbe_conecta';
+  var $ = function (i) { return document.getElementById(i); }, q = new URLSearchParams(location.search), volvio = q.get('r'), de = q.get('red'), ficha = location.hash.slice(1), marcas = {}, antes = '', reloj = 0;
+  /* Al volver de Meta la dirección no trae la ficha: se guarda en este teléfono */
+  function lee(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function pon(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (ficha) pon(CASA, ficha); else ficha = lee(CASA);
+  if (location.search) try { history.replaceState(null, '', location.pathname + (ficha ? '#' + ficha : '')); } catch (e) {}
+  try { marcas = JSON.parse(lee(CASA + '_m')) || {}; } catch (e) {}
+  function dice(t, d) { $('t').textContent = t; $('d').textContent = d; }
+  function el(t, x, c) { var e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; }
+  function pide(red) { return fetch(API + ficha, red ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ red: red }) } : {}).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { dicho: j.error, fin: r.status === 404 || r.status === 410 }; return j; }); }).catch(function (e) { var x = new Error(e && e.dicho ? e.dicho : 'No hay conexión. Intenta otra vez en un momento'); x.fin = !!(e && e.fin); throw x; }); }
+  var telefono = matchMedia('(pointer:coarse)').matches && screen.width < 820;
+  var ANTES = [['act', 'WhatsApp Business está actualizado', 'Tiene que ser WhatsApp Business, el normal no sirve'], ['dos', 'Apagué la verificación en dos pasos', 'Ajustes, Cuenta, Verificación en dos pasos. Después la vuelves a activar'], ['bien', 'Apagué el mensaje de bienvenida y el de ausencia', 'Ajustes, Herramientas para la empresa. Si quedan encendidos, tu asistente se calla']];
+  var PASOS = {
+    instagram: ['Toca el botón y entra con el Instagram del negocio', 'Acepta todos los permisos, sin quitar ninguno', 'Al terminar vuelves aquí solo', 'Si tienes respuestas automáticas, apágalas en Meta Business Suite: Bandeja de entrada, Automatizaciones. Si quedan encendidas, tu asistente se calla'],
+    facebook: ['Toca el botón y entra con el Facebook que maneja la página del negocio', 'Marca todas las páginas de tu negocio y acepta todos los permisos', 'Al terminar vuelves aquí solo', 'Apaga también las respuestas automáticas de la página en Meta Business Suite'],
+    whatsapp: ['Abre tu Facebook en la computadora, en otra pestaña', 'Toca el botón y sigue los pasos con el número del negocio', 'Cuando salga un código QR, escanéalo con el WhatsApp Business del negocio: Ajustes, Dispositivos vinculados', 'Si te pregunta por compartir el historial, di que no']
+  };
+  function boton(red, nombre, m) {
+    var b = el('button', 'Conectar ' + nombre); b.type = 'button';
+    b.onclick = function () { b.disabled = true; b.textContent = 'Abriendo'; m.textContent = ''; pide(red.id).then(function (j) { if (j.url && /^https:\/\//.test(j.url)) location.href = j.url; else mira(); }).catch(function (x) { m.textContent = x.message; b.disabled = false; b.textContent = 'Conectar ' + nombre; }); };
+    return b;
+  }
+  function tarjeta(red) {
+    var s = el('section', '', 'red' + (red.lista ? ' ok' : '')), h = el('h2', red.nombre), m = el('p', '', 'mal'), o; m.setAttribute('role', 'alert'); s.appendChild(h);
+    if (red.lista) { h.appendChild(el('span', 'Conectado')); return s; }
+    if (volvio === 'no' && de === red.id) m.textContent = 'No se completó la conexión. Toca el botón y prueba otra vez';
+    if (red.id === 'whatsapp') {
+      s.appendChild(el('p', 'Sigues usando tu WhatsApp como siempre, con tu número y tus chats. Antes, marca lo que ya hiciste:')); var u = el('ul', '', 'chk'), b = boton(red, red.nombre, m), revisa = function () { b.disabled = ANTES.some(function (a) { return !marcas[a[0]]; }); };
+      ANTES.forEach(function (a) { var li = el('li'), l = el('label'), i = el('input'), t = el('span', a[1]); i.type = 'checkbox'; i.checked = !!marcas[a[0]]; i.onchange = function () { marcas[a[0]] = i.checked; pon(CASA + '_m', JSON.stringify(marcas)); revisa(); }; t.appendChild(el('small', a[2])); l.appendChild(i); l.appendChild(t); li.appendChild(l); u.appendChild(li); }); s.appendChild(u);
+      o = el('ol'); PASOS.whatsapp.forEach(function (x) { o.appendChild(el('li', x)); }); s.appendChild(o);
+      var ojo = el('p', '', 'ojo'); ojo.appendChild(el('strong', 'Si te pide un código de 6 dígitos, no lo escribas y cierra la ventana. ')); ojo.appendChild(document.createTextNode('Con ese código tu WhatsApp dejaría de funcionar en el teléfono. Escríbenos y lo hacemos contigo.')); s.appendChild(ojo);
+      if (telefono) { s.appendChild(el('p', 'Este paso se hace en una computadora, porque el código QR se escanea con tu teléfono. Copia el enlace y ábrelo allá:', 'pie')); var c = el('button', 'Copiar enlace para la computadora'); c.type = 'button'; c.onclick = function () { var v = location.origin + location.pathname + '#' + ficha; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { c.textContent = 'Copiado'; }, function () { m.textContent = v; }); }; s.appendChild(c); b.className = 'dos'; b.textContent = 'Seguir en este teléfono'; }
+      s.appendChild(b); revisa();
+    } else { o = el('ol'); PASOS[red.id].forEach(function (x) { o.appendChild(el('li', x)); }); s.appendChild(o); s.appendChild(boton(red, red.nombre, m)); }
+    s.appendChild(m); return s;
+  }
+  function pinta(j) {
+    var h = JSON.stringify(j); if (h === antes) return; antes = h; var faltan = j.redes.filter(function (x) { return !x.lista; });
+    $('r').replaceChildren.apply($('r'), j.redes.map(tarjeta));
+    if (j.listo) { dice('Listo, todo conectado', 'El equipo de Orbe sigue con tu asistente y te escribe por WhatsApp. Ya puedes cerrar esta página'); $('t').focus(); return; }
+    dice('Conecta las redes de ' + j.negocio, (volvio === 'si' ? 'Muy bien. ' : '') + (faltan.length === 1 ? 'Falta ' + faltan[0].nombre + '. ' : 'Son ' + faltan.length + ' pasos. ') + 'Nunca te pedimos contraseñas: entras tú en la página oficial de Meta');
+  }
+  function mira() { clearTimeout(reloj); pide().then(function (j) { pinta(j); if (!j.listo) reloj = setTimeout(mira, document.hidden ? 60000 : 15000); }).catch(function (x) { if (x.fin || !antes) dice(x.message, x.fin ? 'Tus redes ya conectadas siguen igual' : 'Revisa tu internet'); if (x.fin) $('r').replaceChildren(); else reloj = setTimeout(mira, 15000); }); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ficha) mira(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) { antes = ''; mira(); } });
+  if (!ficha) dice(volvio === 'si' ? 'Listo, quedó conectado' : 'Este enlace está incompleto', 'Abre otra vez el enlace que te enviamos por WhatsApp para seguir'); else mira();
+})();
+</script>
+</body>
+</html>
